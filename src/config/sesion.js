@@ -8,11 +8,10 @@ if (!process.env.SESSION_SECRET) {
 
 const PgSession = connectPgSimple(session);
 
+export const almacenSesion = new PgSession({ pool, tableName: "sesion" });
+
 export const sesion = session({
-  store: new PgSession({
-    pool,
-    tableName: "sesion",
-  }),
+  store: almacenSesion,
   name: "mdg.sid",
   secret: process.env.SESSION_SECRET,
   resave: false,

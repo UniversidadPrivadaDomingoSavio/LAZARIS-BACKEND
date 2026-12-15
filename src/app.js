@@ -5,6 +5,12 @@ import { sesion } from "./config/sesion.js";
 import authRoutes from "./routes/auth.routes.js";
 import usuariosRoutes from "./routes/usuarios.routes.js";
 import pruebasRoutes from "./routes/pruebas.routes.js";
+import escalasSimplesRoutes from "./routes/escalasSimples.routes.js";
+import escalasCompuestasRoutes from "./routes/escalasCompuestas.routes.js";
+import rubricasRoutes from "./routes/rubricas.routes.js";
+import cuestionariosRoutes from "./routes/cuestionarios.routes.js";
+
+import listasCotejoRoutes from "./routes/listasCotejo.routes.js";
 
 const app = express();
 
@@ -21,6 +27,11 @@ app.use(sesion);
 // Conectamos cada grupo de rutas con su dirección en la API.
 app.use("/api/auth", authRoutes);
 app.use("/api/usuarios", usuariosRoutes);
+app.use("/api/plantillas/escalas-simples", escalasSimplesRoutes);
+app.use("/api/plantillas/escalas-compuestas", escalasCompuestasRoutes);
+app.use("/api/plantillas/rubricas", rubricasRoutes);
+app.use("/api/plantillas/cuestionarios", cuestionariosRoutes);
+app.use("/api/plantillas/listas-cotejo", listasCotejoRoutes);
 
 if (process.env.NODE_ENV !== "production") {
   app.use("/api", pruebasRoutes);
@@ -37,7 +48,10 @@ app.use((error, req, res, next) => {
   }
 
   res.status(estado).json({
-    mensaje: "No se pudo procesar la solicitud.",
+    mensaje:
+      error.expose && estado < 500
+        ? error.message
+        : "No se pudo procesar la solicitud.",
   });
 });
 

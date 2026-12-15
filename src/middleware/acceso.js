@@ -17,6 +17,12 @@ export async function requiereSesion(req, res, next) {
        u.id,
        u.nombre,
        u.correo,
+       u.id_persona,
+       EXISTS (
+         SELECT 1 FROM public.usuario_rol ur_admin
+         JOIN public.rol r ON r.id = ur_admin.id_rol
+         WHERE ur_admin.id_usuario = u.id AND r.nombre = 'administrador'
+       ) AS es_administrador,
        COALESCE(
          array_agg(DISTINCT p.nombre ORDER BY p.nombre)
            FILTER (WHERE p.nombre IS NOT NULL),
