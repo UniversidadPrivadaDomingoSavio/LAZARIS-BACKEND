@@ -56,7 +56,10 @@ async function consultar(cliente, id, usuario) {
 
 export async function listarRubricas(usuario) {
   const { rows } = await pool.query(
-    `SELECT ${columnas} FROM public.rubrica_plantilla r
+    `SELECT ${columnas},
+       (SELECT count(*)::integer FROM public.rubrica_fila_plantilla f WHERE f.id_rubrica_plantilla=r.id) AS cantidad_filas,
+       (SELECT count(*)::integer FROM public.rubrica_nivel_plantilla n WHERE n.id_rubrica_plantilla=r.id) AS cantidad_niveles
+     FROM public.rubrica_plantilla r
      JOIN public.instrumento_plantilla i ON i.id = r.id_instrumento_plantilla
      WHERE $1::boolean OR i.id_creador = $2 OR i.es_visible ORDER BY lower(r.nombre), r.id`,
     [usuario.es_administrador, usuario.id_persona],

@@ -44,7 +44,10 @@ async function consultar(cliente, id, usuario) {
 }
 export async function listarCuestionarios(usuario) {
   const { rows } = await pool.query(
-    `SELECT ${columnas} FROM public.cuestionario_plantilla c
+    `SELECT ${columnas},
+       (SELECT count(*)::integer FROM public.cuestionario_pregunta_plantilla p WHERE p.id_cuestionario_plantilla=c.id) AS cantidad_preguntas,
+       (SELECT sum(p.puntaje_maximo)::float8 FROM public.cuestionario_pregunta_plantilla p WHERE p.id_cuestionario_plantilla=c.id) AS total_puntos
+     FROM public.cuestionario_plantilla c
      JOIN public.instrumento_plantilla i ON i.id = c.id_instrumento_plantilla
      WHERE $1::boolean OR i.id_creador = $2 OR i.es_visible ORDER BY lower(c.nombre), c.id`,
     [usuario.es_administrador, usuario.id_persona],

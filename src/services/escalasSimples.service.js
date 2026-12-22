@@ -31,7 +31,10 @@ async function consultarEscala(cliente, id, usuario) {
 
 export async function listarEscalas(usuario) {
   const resultado = await pool.query(
-    `SELECT ${columnasEscala}
+    `SELECT ${columnasEscala},
+       (SELECT count(*)::integer FROM public.escala_simple_opcion_plantilla o WHERE o.id_escala_simple_plantilla=e.id) AS cantidad_opciones,
+       (SELECT CASE WHEN o.puntaje>0 THEN 'Descendente' ELSE 'Ascendente' END
+          FROM public.escala_simple_opcion_plantilla o WHERE o.id_escala_simple_plantilla=e.id ORDER BY o.orden LIMIT 1) AS valoracion
      FROM public.escala_simple_plantilla e
      JOIN public.instrumento_plantilla i ON i.id = e.id_instrumento_plantilla
      WHERE $1::boolean OR i.id_creador = $2 OR i.es_visible

@@ -31,7 +31,9 @@ async function consultarListaCotejo(cliente, id, usuario) {
 
 export async function listarListasCotejo(usuario) {
   const resultado = await pool.query(
-    `SELECT ${columnasListaCotejo}
+    `SELECT ${columnasListaCotejo},
+       (SELECT count(*)::integer FROM public.lista_cotejo_opcion_plantilla o WHERE o.id_lista_cotejo_plantilla=e.id) AS cantidad_opciones,
+       (SELECT o.etiqueta FROM public.lista_cotejo_opcion_plantilla o WHERE o.id_lista_cotejo_plantilla=e.id AND o.puntaje=100 LIMIT 1) AS correcta
      FROM public.lista_cotejo_plantilla e
      JOIN public.instrumento_plantilla i ON i.id = e.id_instrumento_plantilla
      WHERE $1::boolean OR i.id_creador = $2 OR i.es_visible

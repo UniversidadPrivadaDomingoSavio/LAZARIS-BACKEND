@@ -12,6 +12,8 @@ import cuestionariosRoutes from "./routes/cuestionarios.routes.js";
 
 import listasCotejoRoutes from "./routes/listasCotejo.routes.js";
 
+import modelosRoutes from "./routes/modelos.routes.js";
+
 const app = express();
 
 app.use(
@@ -21,8 +23,10 @@ app.use(
   }),
 );
 
-app.use(express.json());
 app.use(sesion);
+// Un modelo puede reunir muchos instrumentos en una sola petición.
+app.use("/api/modelos", express.json({ limit: "5mb" }), modelosRoutes);
+app.use(express.json());
 
 // Conectamos cada grupo de rutas con su dirección en la API.
 app.use("/api/auth", authRoutes);
@@ -49,9 +53,11 @@ app.use((error, req, res, next) => {
 
   res.status(estado).json({
     mensaje:
-      error.expose && estado < 500
-        ? error.message
-        : "No se pudo procesar la solicitud.",
+      estado === 413
+        ? "El contenido supera el tamaño permitido."
+        : error.expose && estado < 500
+          ? error.message
+          : "No se pudo procesar la solicitud.",
   });
 });
 
